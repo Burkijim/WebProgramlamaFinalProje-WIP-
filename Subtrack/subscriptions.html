@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SubTrack - Tüm Abonelikler</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --sidebar-bg: rgba(30, 41, 59, 0.7);
+            --card-bg: rgba(30, 41, 59, 0.6);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --accent: #8b5cf6;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --glass-border: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15), transparent 25%);
+            overflow-x: hidden;
+        }
+
+        /* Sidebar (Same as index) */
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-right: 1px solid var(--glass-border);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 10;
+        }
+
+        .brand {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex: 1;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-muted);
+            padding: 1rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            transform: translateX(5px);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.2), transparent);
+            color: var(--primary);
+            border-left: 3px solid var(--primary);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 2.5rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Filters Bar */
+        .filters-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            padding: 1rem 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .filter-tab {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-tab.active, .filter-tab:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            padding: 0.6rem 1rem 0.6rem 2.5rem;
+            color: white;
+            outline: none;
+            width: 250px;
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        /* Subscriptions Grid */
+        .subs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .sub-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sub-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .sub-card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 1.5rem;
+        }
+
+        .sub-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .netflix { background: #E50914; }
+        .spotify { background: #1DB954; }
+        .youtube { background: #FF0000; }
+        .amazon { background: #00A8E1; }
+        .adobe { background: #FF0000; }
+        .github { background: #333; }
+
+        .sub-title h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .sub-title p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .sub-price {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+        }
+
+        .sub-price span {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .sub-details-list {
+            list-style: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .sub-details-list li {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+        }
+
+        .sub-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            flex: 1;
+            padding: 0.6rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .btn-edit {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary);
+        }
+
+        .btn-edit:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .btn-delete:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-active { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .status-paused { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <i class="fa-solid fa-layer-group"></i>
+            SubTrack
+        </div>
+
+        <nav class="nav-menu">
+            <a href="index.html" class="nav-link">
+                <i class="fa-solid fa-chart-pie"></i>
+                Dashboard
+            </a>
+            <a href="subscriptions.html" class="nav-link active">
+                <i class="fa-solid fa-wallet"></i>
+                Abonelikler
+            </a>
+            <a href="#" class="nav-link">
+                <i class="fa-solid fa-chart-line"></i>
+                Raporlar
+            </a>
+            <a href="#" class="nav-link">
+                <i class="fa-solid fa-folder-tree"></i>
+                Kategoriler
+            </a>
+            <a href="#" class="nav-link">
+                <i class="fa-solid fa-gear"></i>
+                Ayarlar
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="header">
+            <div>
+                <h1>Tüm Abonelikler 📦</h1>
+                <p style="color: var(--text-muted); margin-top: 5px;">Toplam 6 aktif aboneliğinizi yönetin.</p>
+            </div>
+            <a href="index.html" class="btn"><i class="fa-solid fa-arrow-left"></i> Dashboard'a Dön</a>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-bar">
+            <div class="filter-tabs">
+                <button class="filter-tab active">Tümü</button>
+                <button class="filter-tab">Aktif</button>
+                <button class="filter-tab">Durdurulmuş</button>
+                <button class="filter-tab">İptal Edilenler</button>
+            </div>
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" placeholder="Abonelik ara...">
+            </div>
+        </div>
+
+        <!-- Grid -->
+        <div class="subs-grid">
+            <!-- Sub 1 -->
+            <div class="sub-card">
+                <span class="status-badge status-active">Aktif</span>
+                <div class="sub-card-header">
+                    <div class="sub-logo netflix"><i class="fa-brands fa-neos"></i></div>
+                    <div class="sub-title">
+                        <h3>Netflix</h3>
+                        <p>Eğlence</p>
+                    </div>
+                </div>
+                <div class="sub-price">₺229.99 <span>/ ay</span></div>
+                <ul class="sub-details-list">
+                    <li><span>Plan:</span> <span>Premium (4K)</span></li>
+                    <li><span>Sonraki Ödeme:</span> <span>16 Mayıs 2026</span></li>
+                    <li><span>Kayıt Tarihi:</span> <span>10 Ocak 2023</span></li>
+                </ul>
+                <div class="sub-actions">
+                    <button class="btn-small btn-edit"><i class="fa-solid fa-pen"></i> Düzenle</button>
+                    <button class="btn-small btn-delete"><i class="fa-solid fa-trash"></i> Sil</button>
+                </div>
+            </div>
+
+            <!-- Sub 2 -->
+            <div class="sub-card">
+                <span class="status-badge status-active">Aktif</span>
+                <div class="sub-card-header">
+                    <div class="sub-logo spotify"><i class="fa-brands fa-spotify"></i></div>
+                    <div class="sub-title">
+                        <h3>Spotify</h3>
+                        <p>Müzik</p>
+                    </div>
+                </div>
+                <div class="sub-price">₺59.99 <span>/ ay</span></div>
+                <ul class="sub-details-list">
+                    <li><span>Plan:</span> <span>Bireysel</span></li>
+                    <li><span>Sonraki Ödeme:</span> <span>19 Mayıs 2026</span></li>
+                    <li><span>Kayıt Tarihi:</span> <span>05 Mart 2024</span></li>
+                </ul>
+                <div class="sub-actions">
+                    <button class="btn-small btn-edit"><i class="fa-solid fa-pen"></i> Düzenle</button>
+                    <button class="btn-small btn-delete"><i class="fa-solid fa-trash"></i> Sil</button>
+                </div>
+            </div>
+
+            <!-- Sub 3 -->
+            <div class="sub-card">
+                <span class="status-badge status-active">Aktif</span>
+                <div class="sub-card-header">
+                    <div class="sub-logo youtube"><i class="fa-brands fa-youtube"></i></div>
+                    <div class="sub-title">
+                        <h3>YouTube Premium</h3>
+                        <p>Eğlence</p>
+                    </div>
+                </div>
+                <div class="sub-price">₺115.99 <span>/ ay</span></div>
+                <ul class="sub-details-list">
+                    <li><span>Plan:</span> <span>Aile Planı</span></li>
+                    <li><span>Sonraki Ödeme:</span> <span>27 Mayıs 2026</span></li>
+                    <li><span>Kayıt Tarihi:</span> <span>15 Haziran 2023</span></li>
+                </ul>
+                <div class="sub-actions">
+                    <button class="btn-small btn-edit"><i class="fa-solid fa-pen"></i> Düzenle</button>
+                    <button class="btn-small btn-delete"><i class="fa-solid fa-trash"></i> Sil</button>
+                </div>
+            </div>
+
+            <!-- Sub 4 -->
+            <div class="sub-card">
+                <span class="status-badge status-active">Aktif</span>
+                <div class="sub-card-header">
+                    <div class="sub-logo amazon"><i class="fa-brands fa-amazon"></i></div>
+                    <div class="sub-title">
+                        <h3>Amazon Prime</h3>
+                        <p>Alışveriş & Yayın</p>
+                    </div>
+                </div>
+                <div class="sub-price">₺39.00 <span>/ ay</span></div>
+                <ul class="sub-details-list">
+                    <li><span>Plan:</span> <span>Standart</span></li>
+                    <li><span>Sonraki Ödeme:</span> <span>02 Haziran 2026</span></li>
+                    <li><span>Kayıt Tarihi:</span> <span>22 Şubat 2025</span></li>
+                </ul>
+                <div class="sub-actions">
+                    <button class="btn-small btn-edit"><i class="fa-solid fa-pen"></i> Düzenle</button>
+                    <button class="btn-small btn-delete"><i class="fa-solid fa-trash"></i> Sil</button>
+                </div>
+            </div>
+
+            <!-- Sub 5 -->
+            <div class="sub-card">
+                <span class="status-badge status-active">Aktif</span>
+                <div class="sub-card-header">
+                    <div class="sub-logo adobe"><i class="fa-brands fa-adobe"></i></div>
+                    <div class="sub-title">
+                        <h3>Adobe Creative Cloud</h3>
+                        <p>Üretkenlik</p>
+                    </div>
+                </div>
+                <div class="sub-price">₺550.00 <span>/ ay</span></div>
+                <ul class="sub-details-list">
+                    <li><span>Plan:</span> <span>Tüm Uygulamalar</span></li>
+                    <li><span>Sonraki Ödeme:</span> <span>10 Haziran 2026</span></li>
+                    <li><span>Kayıt Tarihi:</span> <span>01 Eylül 2023</span></li>
+                </ul>
+                <div class="sub-actions">
+                    <button class="btn-small btn-edit"><i class="fa-solid fa-pen"></i> Düzenle</button>
+                    <button class="btn-small btn-delete"><i class="fa-solid fa-trash"></i> Sil</button>
+                </div>
+            </div>
+
+            <!-- Sub 6 -->
+            <div class="sub-card">
+                <span class="status-badge status-paused">Durduruldu</span>
+                <div class="sub-card-header">
+                    <div class="sub-logo github"><i class="fa-brands fa-github"></i></div>
+                    <div class="sub-title">
+                        <h3>GitHub Copilot</h3>
+                        <p>Üretkenlik</p>
+                    </div>
+                </div>
+                <div class="sub-price">$10.00 <span>/ ay</span></div>
+                <ul class="sub-details-list">
+                    <li><span>Plan:</span> <span>Bireysel</span></li>
+                    <li><span>Durum:</span> <span style="color: var(--warning)">Donduruldu</span></li>
+                    <li><span>Kayıt Tarihi:</span> <span>12 Nisan 2024</span></li>
+                </ul>
+                <div class="sub-actions">
+                    <button class="btn-small btn-edit" style="background: rgba(16, 185, 129, 0.1); color: var(--success);"><i class="fa-solid fa-play"></i> Yeniden Başlat</button>
+                    <button class="btn-small btn-delete"><i class="fa-solid fa-trash"></i> Sil</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+
+</html>

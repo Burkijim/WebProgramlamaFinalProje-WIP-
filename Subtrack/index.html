@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SubTrack - Abonelik Takip Merkezi</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --sidebar-bg: rgba(30, 41, 59, 0.7);
+            --card-bg: rgba(30, 41, 59, 0.6);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --accent: #8b5cf6;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --glass-border: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15), transparent 25%);
+            overflow-x: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-right: 1px solid var(--glass-border);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 10;
+        }
+
+        .brand {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex: 1;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-muted);
+            padding: 1rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            transform: translateX(5px);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.2), transparent);
+            color: var(--primary);
+            border-left: 3px solid var(--primary);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--glass-border);
+            margin-top: auto;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 2.5rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            box-shadow: none;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.05);
+            box-shadow: none;
+        }
+
+        /* Summary Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .icon-blue {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary);
+        }
+
+        .icon-purple {
+            background: rgba(139, 92, 246, 0.1);
+            color: var(--accent);
+        }
+
+        .icon-green {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .card-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-trend {
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .trend-up {
+            color: var(--danger);
+        }
+
+        .trend-down {
+            color: var(--success);
+        }
+
+        /* Dashboard Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Subscription List */
+        .sub-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .sub-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.2rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+        }
+
+        .sub-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .sub-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .sub-logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            object-fit: cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .netflix {
+            background: #E50914;
+        }
+
+        .spotify {
+            background: #1DB954;
+        }
+
+        .youtube {
+            background: #FF0000;
+        }
+
+        .amazon {
+            background: #00A8E1;
+        }
+
+        .sub-details h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .sub-details p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .sub-meta {
+            text-align: right;
+        }
+
+        .sub-price {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        /* Charts Area */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--bg-color);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            padding: 2rem;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: var(--text-main);
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <i class="fa-solid fa-layer-group"></i>
+            SubTrack
+        </div>
+
+        <nav class="nav-menu">
+            <a href="#" class="nav-link active">
+                <i class="fa-solid fa-chart-pie"></i>
+                Dashboard
+            </a>
+            <a href="#" class="nav-link">
+                <i class="fa-solid fa-wallet"></i>
+                Abonelikler
+            </a>
+            <a href="#" class="nav-link">
+                <i class="fa-solid fa-chart-line"></i>
+                Raporlar
+            </a>
+            <a href="#" class="nav-link">
+                <i class="fa-solid fa-folder-tree"></i>
+                Kategoriler
+            </a>
+            <a href="#" class="nav-link">
+                <i class="fa-solid fa-gear"></i>
+                Ayarlar
+            </a>
+        </nav>
+
+        <div class="user-profile">
+            <div class="avatar">MB</div>
+            <div class="user-info">
+                <h4 style="font-size: 0.9rem;">M. Burak Arıkan</h4>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Pro Hesabı</p>
+            </div>
+            <i class="fa-solid fa-right-from-bracket"
+                style="margin-left: auto; color: var(--text-muted); cursor: pointer;" title="Çıkış Yap"></i>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="header">
+            <div>
+                <h1>Hoş Geldin, Burak! 👋</h1>
+                <p style="color: var(--text-muted); margin-top: 5px;">Aboneliklerini ve bütçeni takip etmeye devam et.
+                </p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-outline"><i class="fa-solid fa-bell"></i></button>
+                <button class="btn" id="openModalBtn"><i class="fa-solid fa-plus"></i> Yeni Ekle</button>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="summary-grid">
+            <div class="card">
+                <div class="card-header">
+                    <span>Aylık Toplam Gider</span>
+                    <div class="card-icon icon-blue">
+                        <i class="fa-solid fa-turkish-lira-sign"></i>
+                    </div>
+                </div>
+                <div class="card-value">₺1,245.50</div>
+                <div class="card-trend trend-up">
+                    <i class="fa-solid fa-arrow-trend-up"></i>
+                    <span>Geçen aya göre %4 arttı</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span>Yıllık Tahmini Gider</span>
+                    <div class="card-icon icon-purple">
+                        <i class="fa-solid fa-calendar-days"></i>
+                    </div>
+                </div>
+                <div class="card-value">₺14,946.00</div>
+                <div class="card-trend trend-down">
+                    <i class="fa-solid fa-arrow-trend-down"></i>
+                    <span>Hedef bütçenin %2 altında</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span>Aktif Abonelikler</span>
+                    <div class="card-icon icon-green">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                </div>
+                <div class="card-value">8</div>
+                <div class="card-trend" style="color: var(--text-muted);">
+                    <span>2 abonelik bu hafta yenilenecek</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Left Column: Approaching Renewals -->
+            <div class="card">
+                <div class="section-title">
+                    Yaklaşan Yenilemeler
+                    <a href="#" style="font-size: 0.85rem; color: var(--primary); text-decoration: none;">Tümünü Gör</a>
+                </div>
+
+                <div class="sub-list">
+                    <!-- Netflix -->
+                    <div class="sub-item">
+                        <div class="sub-info">
+                            <div class="sub-logo netflix">
+                                <i class="fa-brands fa-neos"></i>
+                            </div>
+                            <div class="sub-details">
+                                <h3>Netflix</h3>
+                                <p>Eğlence • Premium Plan</p>
+                            </div>
+                        </div>
+                        <div class="sub-meta">
+                            <div class="sub-price">₺229.99</div>
+                            <span class="badge"
+                                style="background: rgba(245, 158, 11, 0.1); color: var(--warning);">Yarın</span>
+                        </div>
+                    </div>
+
+                    <!-- Spotify -->
+                    <div class="sub-item">
+                        <div class="sub-info">
+                            <div class="sub-logo spotify">
+                                <i class="fa-brands fa-spotify"></i>
+                            </div>
+                            <div class="sub-details">
+                                <h3>Spotify</h3>
+                                <p>Müzik • Bireysel Plan</p>
+                            </div>
+                        </div>
+                        <div class="sub-meta">
+                            <div class="sub-price">₺59.99</div>
+                            <span class="badge">4 Gün Sonra</span>
+                        </div>
+                    </div>
+
+                    <!-- YouTube Premium -->
+                    <div class="sub-item">
+                        <div class="sub-info">
+                            <div class="sub-logo youtube">
+                                <i class="fa-brands fa-youtube"></i>
+                            </div>
+                            <div class="sub-details">
+                                <h3>YouTube Premium</h3>
+                                <p>Eğlence • Aile Planı</p>
+                            </div>
+                        </div>
+                        <div class="sub-meta">
+                            <div class="sub-price">₺115.99</div>
+                            <span class="badge">12 Gün Sonra</span>
+                        </div>
+                    </div>
+
+                    <!-- Amazon Prime -->
+                    <div class="sub-item">
+                        <div class="sub-info">
+                            <div class="sub-logo amazon">
+                                <i class="fa-brands fa-amazon"></i>
+                            </div>
+                            <div class="sub-details">
+                                <h3>Amazon Prime</h3>
+                                <p>Alışveriş & Yayın • Standart</p>
+                            </div>
+                        </div>
+                        <div class="sub-meta">
+                            <div class="sub-price">₺39.00</div>
+                            <span class="badge">18 Gün Sonra</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Charts & Analytics -->
+            <div class="card">
+                <div class="section-title">Harcama Dağılımı</div>
+                <div class="chart-container">
+                    <canvas id="expenseChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Subscription Modal -->
+    <div class="modal-overlay" id="addModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Yeni Abonelik Ekle</h2>
+                <button class="close-btn" id="closeModalBtn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="addSubscriptionForm">
+                <div class="form-group">
+                    <label for="subName">Abonelik Adı (Örn: Netflix, Spotify)</label>
+                    <input type="text" id="subName" class="form-control" placeholder="Platform adı girin" required>
+                </div>
+                <div class="form-group">
+                    <label for="subCategory">Kategori</label>
+                    <select id="subCategory" class="form-control" required>
+                        <option value="" disabled selected>Kategori Seçin</option>
+                        <option value="Eğlence">Eğlence</option>
+                        <option value="Müzik">Müzik</option>
+                        <option value="Üretkenlik">Üretkenlik</option>
+                        <option value="Alışveriş">Alışveriş & Yayın</option>
+                        <option value="Diğer">Diğer</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="subAmount">Tutar</label>
+                        <input type="number" id="subAmount" class="form-control" placeholder="0.00" step="0.01"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label for="subCurrency">Para Birimi</label>
+                        <select id="subCurrency" class="form-control">
+                            <option value="TRY">TRY (₺)</option>
+                            <option value="USD">USD ($)</option>
+                            <option value="EUR">EUR (€)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="subCycle">Yenileme Periyodu</label>
+                        <select id="subCycle" class="form-control">
+                            <option value="monthly">Aylık</option>
+                            <option value="yearly">Yıllık</option>
+                            <option value="weekly">Haftalık</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="subDate">Başlangıç Tarihi</label>
+                        <input type="date" id="subDate" class="form-control" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn" style="width: 100%; justify-content: center; margin-top: 1rem;">
+                    <i class="fa-solid fa-check"></i> Aboneliği Kaydet
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Chart Setup -->
+    <script>
+        const ctx = document.getElementById('expenseChart').getContext('2d');
+
+        Chart.defaults.color = '#94a3b8';
+        Chart.defaults.font.family = "'Inter', sans-serif";
+
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Eğlence', 'Müzik', 'Üretkenlik', 'Alışveriş'],
+                datasets: [{
+                    data: [45, 15, 30, 10],
+                    backgroundColor: [
+                        '#3b82f6', // Blue
+                        '#10b981', // Green
+                        '#8b5cf6', // Purple
+                        '#f59e0b'  // Yellow
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true,
+                            pointStyle: 'circle'
+                        }
+                    }
+                },
+                cutout: '75%'
+            }
+        });
+    </script>
+    <script>
+        // Modal Logic
+        const modal = document.getElementById('addModal');
+        const openBtn = document.getElementById('openModalBtn');
+        const closeBtn = document.getElementById('closeModalBtn');
+        const form = document.getElementById('addSubscriptionForm');
+
+        openBtn.addEventListener('click', () => {
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+        });
+
+        closeBtn.addEventListener('click', () => {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // Collect form data
+            const btn = form.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
+
+            // Show loading state
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Kaydediliyor...';
+            btn.style.opacity = '0.8';
+
+            // Simulate API Request for WOW effect
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fa-solid fa-check-double"></i> Başarıyla Eklendi!';
+                btn.style.background = 'var(--success)';
+
+                setTimeout(() => {
+                    modal.classList.remove('active');
+                    document.body.style.overflow = '';
+                    form.reset();
+
+                    // Reset button
+                    btn.innerHTML = originalText;
+                    btn.style.background = '';
+                    btn.style.opacity = '1';
+                }, 1500);
+            }, 1000);
+        });
+    </script>
+</body>
+
+</html>
